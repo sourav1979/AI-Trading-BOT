@@ -30,11 +30,12 @@ If you run your own copy, pull the latest `main` and redeploy to get security fi
 
 **Do not open a public issue, discussion or pull request for a security problem.**
 
-Report it privately through GitHub:
+Report it privately through GitHub's private vulnerability reporting form:
 
-1. Open the repository's **Security** tab.
-2. Click **Report a vulnerability**.
-3. Fill in the form.
+**[Report a vulnerability](../../security/advisories/new)**
+
+You need to be signed in to GitHub. You can also open the repository's **Security** tab and click
+**Report a vulnerability**. Only you and the maintainers can see your report.
 
 Please include:
 
