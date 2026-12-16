@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/social-preview.png" alt="ai_trading_bot — Multi-Model AI Consensus for NIFTY Options" width="100%" />
+<img src="docs/assets/social-preview.png" alt="AI Trading BOT — Multi-Model AI Consensus for NIFTY Options" width="100%" />
 
 # 🤖 ai_trading_bot
 
