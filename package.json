@@ -1,7 +1,7 @@
 {
   "name": "ai-trading-bot",
   "private": true,
-  "description": "Multi-model AI trading system for Indian index options (NIFTY today; Bank Nifty and Sensex on the roadmap) — Cloudflare Worker, React dashboard and VPS daemons.",
+  "description": "Multi-model AI trading system for index options (NIFTY 50 today; Bank Nifty, Sensex and global indices on the roadmap) — Cloudflare Worker, React dashboard and VPS daemons.",
   "workspaces": ["worker", "web"],
   "scripts": {
     "guard": "node scripts/guard-names.mjs",

@@ -1,13 +1,14 @@
 <div align="center">
 
-<img src="docs/assets/social-preview.png" alt="AI Trading BOT — Multi-Model AI Consensus for Index Options (NIFTY, with Bank Nifty and Sensex on the roadmap)" width="100%" />
+<img src="docs/assets/social-preview.png" alt="AI Trading BOT — Multi-Model AI Consensus for Index Options (NIFTY 50 today; Indian and global indices on the roadmap)" width="100%" />
 
 # 🤖 AI Trading BOT
 
-**A multi-model AI trading assistant for Indian index options, with risk rules enforced on the server.**
+**A multi-model AI trading assistant for index options, with risk rules enforced on the server.**
 
-Trades **NIFTY** options today · already collects **Bank Nifty** data · designed to extend to **Bank Nifty, Sensex**
-and other index options ([see supported indices](#supported-indices)).
+Trades **NIFTY 50** options today · already collects **Bank Nifty** data · designed to extend to **Bank Nifty** and
+**Sensex**, and to global index options such as the **S&P 500**, **Nasdaq-100**, **Nikkei 225**, **KOSPI 200**,
+**FTSE 100** and **CAC 40** ([see supported indices](#supported-indices)).
 
 Several AI models vote on every trade idea. A rule-based engine, local machine-learning forecasts and 14 monitoring
 agents check the result, and the server's risk limits always have the final say.
@@ -111,26 +112,58 @@ Read [`AI_TRADING_AGENTS.md`](AI_TRADING_AGENTS.md) for the binding risk and saf
 
 ## Supported indices
 
-The system is built for **index options trading**. The analysis, AI pipeline, risk rules and execution are
-index-agnostic in design, but today they are wired to one underlying:
+AI Trading BOT is designed as a general **index options** platform. Its signal engine, multi-model AI pipeline, risk
+framework and execution layer don't depend on any one market; today they are connected to a single underlying,
+**NIFTY 50**, with further Indian and global indices on the roadmap.
 
-| Index | Exchange | Status |
-|-------|----------|--------|
-| **NIFTY 50** | NSE | ✅ **Fully supported:** live data, option-chain analysis, AI predictions, paper and live trading |
-| **Bank Nifty** | NSE | 🟡 **Data only:** live ticks, 5-year candles, Bhavcopy option chains, PCR and max pain are collected; trading is on the roadmap |
-| **Sensex** | BSE | 🔜 **Roadmap:** needs BSE quotes and option chains in the VPS gateway and ingest |
-| Other index options (FINNIFTY, MIDCPNIFTY, Bankex…) | NSE / BSE | 🔜 **Roadmap:** same steps as below |
+**Legend:** ✅ Live trading · 🟡 Market data collected, trading on the roadmap · 📈 Used as a macro signal · 🔜 Roadmap
 
-> Don't point the bot at Bank Nifty or Sensex expecting it to trade them yet: the engine still analyses and trades
-> NIFTY. Contributions that add another index are welcome.
+### Indian indices
 
-**What adding an index involves**
+| Index | Exchange | Options contract | Status |
+|-------|----------|------------------|--------|
+| **NIFTY 50** | NSE | NIFTY weekly and monthly options | ✅ **Fully supported:** live data, option-chain analytics, AI predictions, paper and live trading |
+| **Nifty Bank** (Bank Nifty) | NSE | BANKNIFTY options | 🟡 **Data collected:** live ticks, 5-year daily and 1-minute history, Bhavcopy option chains, PCR and max pain. Trading on the roadmap |
+| **S&P BSE Sensex** | BSE | SENSEX options | 🔜 **Roadmap:** requires BSE market data and contracts in the VPS gateway and ingest |
+| Nifty Financial Services, Nifty Midcap Select, Bankex | NSE / BSE | FINNIFTY, MIDCPNIFTY, BANKEX options | 🔜 **Roadmap** |
 
-1. **Contract settings:** add a `market_config` row (lot size, strike step, freeze quantity) from the broker's instrument master.
-2. **Data:** add the index to the VPS ingest (`vps/ingest/live.mjs`, `vps/ingest/bhavcopy.mjs`, `vps/lib/angel-data.mjs`). Bank Nifty is already there; Sensex needs BSE support.
-3. **Engine and trading:** replace the fixed `'NIFTY'` underlying in `worker/src/engine/signals.ts` and `worker/src/trading/` with a selected index.
-4. **Dashboard:** add an index selector and show the chosen index on the chart and tickets.
-5. **Tests:** add engine and sizing tests for the new index's lot size and strike step.
+### Global indices
+
+| Index | Market | Options contract | Status |
+|-------|--------|------------------|--------|
+| **S&P 500** | United States | SPX options (Cboe) | 📈 **Macro signal:** quoted every 15 minutes; feeds the opening-gap rule and the global risk-on/risk-off score. Trading on the roadmap |
+| **Nasdaq** | United States | NDX options on the Nasdaq-100 (Cboe) | 📈 **Macro signal:** Nasdaq Composite quoted every 15 minutes; feeds the opening-gap rule and the global risk-on/risk-off score. Trading on the roadmap |
+| **Nikkei 225** | Japan | Nikkei 225 options (Osaka Exchange) | 📈 **Macro signal:** quoted every 15 minutes; feeds the global risk-on/risk-off score. Trading on the roadmap |
+| **KOSPI 200** | South Korea | KOSPI 200 options (Korea Exchange) | 🔜 **Roadmap** |
+| **FTSE 100** | United Kingdom | FTSE 100 options (ICE Futures Europe) | 🔜 **Roadmap** |
+| **CAC 40** | France | CAC 40 options (Euronext Paris) | 🔜 **Roadmap** |
+
+> **Important:** the engine currently analyses and trades **NIFTY 50 only**. Selecting another index will not make
+> the bot trade it until the integration steps below are complete. Contributions that add an index are welcome.
+
+### Adding an index
+
+**Indian indices** (NSE and BSE, through the existing brokers):
+
+1. **Contract specifications:** add a `market_config` row (lot size, strike step, freeze quantity) from the broker's
+   instrument master.
+2. **Market data:** add the index to the VPS ingest (`vps/ingest/live.mjs`, `vps/ingest/bhavcopy.mjs`,
+   `vps/lib/angel-data.mjs`). Bank Nifty is already ingested; Sensex also needs BSE quotes and option chains.
+3. **Engine and execution:** replace the fixed `'NIFTY'` underlying in `worker/src/engine/signals.ts` and
+   `worker/src/trading/` with the selected index.
+4. **Dashboard:** add an index selector and show the active index on the chart and trade tickets.
+5. **Tests:** cover the new index's lot size, strike step and expiry calendar.
+
+**Global indices** need the same steps, plus:
+
+- **A broker with access to that market.** The current brokers (Angel One, Upstox) cover Indian exchanges only, so a
+  new gateway adapter is required, for example for a multi-market broker.
+- **Market sessions and holidays:** trading hours, square-off time and holiday calendars per exchange. The engine
+  currently runs on IST market hours.
+- **Currency and contract terms:** multipliers, tick sizes, settlement style (cash or physical, European or American
+  exercise) and margin rules per contract.
+- **Option-chain data:** a licensed source of live and historical option chains for that market.
+- **Local regulation:** check that automated trading of that product is permitted for your account and residence.
 
 ## Key features
 
@@ -139,7 +172,7 @@ index-agnostic in design, but today they are wired to one underlying:
 | 🧠 **AI consensus** | Every tested AI model (Anthropic, Gemini, any OpenAI-compatible API or custom HTTP) votes on each run. A weighted majority picks the direction; a different model refines the ticket |
 | 📈 **Signal engine** | PCR, OI walls, IV, VWAP, SuperTrend, MACD, ADX, ATR, CPR, volume profile, expected move, gap and exhaustion rules, all computed without AI tokens |
 | 🛡️ **Risk first** | Server-enforced lot caps, daily loss limit, mandatory stop-loss, max open positions, forced square-off at 15:15 IST and a kill switch |
-| 📊 **Index options** | Built for index options: NIFTY today, Bank Nifty data already collected, Bank Nifty and Sensex on the roadmap |
+| 📊 **Index options** | Built for index options: NIFTY 50 today, Bank Nifty data already collected, and Sensex plus global indices (S&P 500, Nasdaq-100, Nikkei 225, KOSPI 200, FTSE 100, CAC 40) on the roadmap |
 | 🎯 **Strategies** | Directional buys (CE/PE), debit and credit spreads, straddles, strangles, iron condors and iron flies |
 | 📝 **Paper & live** | Paper trading by default. Live trading needs a dashboard confirmation **and** a Telegram approval |
 | 🕵️ **14 agents** | Deterministic monitors for health, data, security, execution, unauthorized trades and more, with trust scores and planted "canary" tests |
