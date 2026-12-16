@@ -1,6 +1,6 @@
-# Launch & Promotion Kit for `ai_trading_bot`
+# Launch & Promotion Kit for AI Trading BOT
 
-A ready-to-use playbook for launching `ai_trading_bot` across developer communities.
+A ready-to-use playbook for launching **AI Trading BOT** across developer communities.
 
 ---
 
@@ -21,7 +21,7 @@ A ready-to-use playbook for launching `ai_trading_bot` across developer communit
 > Show HN: Multi-model AI trading system for NIFTY options on Cloudflare Workers
 
 **First Comment (post immediately after submitting):**
-> Hi HN! I built `ai_trading_bot` because single-LLM trading bots are brittle—one hallucinated strike or position size can blow up an account.
+> Hi HN! I built **AI Trading BOT** because single-LLM trading bots are brittle—one hallucinated strike or position size can blow up an account.
 >
 > How it works:
 > - **Deterministic signal engine first:** Computes PCR, OI walls, IV, VWAP, SuperTrend, MACD, ADX, CPR, and exhaustion rules in TypeScript without spending AI tokens.

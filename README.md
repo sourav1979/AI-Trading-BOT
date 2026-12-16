@@ -2,7 +2,7 @@
 
 <img src="docs/assets/social-preview.png" alt="AI Trading BOT — Multi-Model AI Consensus for NIFTY Options" width="100%" />
 
-# 🤖 ai_trading_bot
+# 🤖 AI Trading BOT
 
 **A multi-model AI trading assistant for NIFTY index options, with risk rules enforced on the server.**
 
@@ -26,9 +26,9 @@ agents check the result, and the server's risk limits always have the final say.
 > you put in. Run it in **paper mode** until you understand it, and use live trading at your own risk. The code
 > comes with no warranty (see [LICENSE](LICENSE)).
 
-## Why `ai_trading_bot`?
+## Why AI Trading BOT?
 
-Single-LLM trading bots fail in predictable ways: one hallucinated strike, ignored OI wall, or oversized lot can wipe out a week of gains. `ai_trading_bot` treats LLMs as **advisory voters**, never as unchecked order routers:
+Single-LLM trading bots fail in predictable ways: one hallucinated strike, ignored OI wall, or oversized lot can wipe out a week of gains. **AI Trading BOT** treats LLMs as **advisory voters**, never as unchecked order routers:
 
 - **Deterministic signals first:** Computes PCR, OI walls, IV, VWAP, SuperTrend, MACD, ADX, CPR, and exhaustion rules in TypeScript before spending a single AI token.
 - **Multi-model consensus:** Every tested LLM (Anthropic, Gemini, OpenAI-compatible) votes; a separate model refines the ticket; a validator enforces hard server-side lot caps, daily loss limits, and mandatory stop-loss.
@@ -44,8 +44,8 @@ Single-LLM trading bots fail in predictable ways: one hallucinated strike, ignor
 Run the TypeScript checks, 724 unit tests, and local dashboard + Worker in under a minute (no cloud account required):
 
 ```bash
-git clone https://github.com/<you>/ai_trading_bot.git
-cd ai_trading_bot
+git clone https://github.com/<you>/Ai_Trading_Bot.git
+cd Ai_Trading_Bot
 npm install
 npm test                 # runs 724 unit tests in worker/
 npm run dev -w worker    # starts local API on http://127.0.0.1:8787
@@ -485,7 +485,7 @@ commands.
 ## Project structure
 
 ```text
-ai_trading_bot/
+Ai_Trading_Bot/
 ├── worker/                  Cloudflare Worker (API, engine, AI, agents)
 │   ├── src/
 │   │   ├── agents/          14 monitoring agents, Coordination Manager, Trader Neo
@@ -542,8 +542,8 @@ You can start completely free (`$0/month`) in **paper-trading mode**, or run a p
 ### A. Clone the repository and create `.env`
 
 ```bash
-git clone https://github.com/<you>/ai_trading_bot.git
-cd ai_trading_bot
+git clone https://github.com/<you>/Ai_Trading_Bot.git
+cd Ai_Trading_Bot
 npm install
 cp .env.example .env          # Windows PowerShell: copy .env.example .env
 ```
@@ -696,7 +696,7 @@ one-time manual install, described in `vps/quotes/README.md`.
    sudo npm install -g pm2
 
    # 2. Fetch the vps/ directory
-   git clone https://github.com/<you>/ai_trading_bot.git ~/ai-trading-bot-src
+   git clone https://github.com/<you>/Ai_Trading_Bot.git ~/ai-trading-bot-src
    mkdir -p ~/ai-trading-bot
    cp -r ~/ai-trading-bot-src/vps ~/ai-trading-bot/vps
    rm -rf ~/ai-trading-bot-src

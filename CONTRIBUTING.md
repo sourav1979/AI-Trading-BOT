@@ -1,12 +1,12 @@
-# Contributing to `ai_trading_bot`
+# Contributing to AI Trading BOT
 
 Thanks for your interest in contributing! Whether you're fixing a typo, adding a technical indicator, writing a unit test, or improving the React dashboard, contributions are welcome.
 
 ## Quick Local Setup
 
 ```bash
-git clone https://github.com/<you>/ai_trading_bot.git
-cd ai_trading_bot
+git clone https://github.com/<you>/Ai_Trading_Bot.git
+cd Ai_Trading_Bot
 npm install
 npm run typecheck
 npm test
