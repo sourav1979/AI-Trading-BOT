@@ -1,0 +1,66 @@
+# AI Agent Collaboration & Continuous Learning Hub
+
+## Bounded ongoing learning chat
+
+Migration 0041 adds requested_provider, which was absent from the originally deployed 0038 schema. Migration 0038 now matches that deployed baseline; fresh databases gain the field through 0041. Apply 0041 before dispatch. A schema guard pauses discussions before spending if this field is absent. Preserve unknown/billed prior requests; never replay them automatically. A development database that previously applied an edited 0038 with this column already present requires a schema-checked no-op migration record rather than a duplicate ALTER.
+
+Oversized evidence no longer pauses ordinary discussions. The model receives a deterministic bounded evidence pack, source catalogue, recent exchanges and the latest human question. Excerpted strings/structures and omitted records are labelled; full source records and messages stay unchanged in D1. A validated requestEvidenceIds response retrieves the next bounded page of up to two existing frozen sources on the following turn. It cannot request SQL, broker access or tools. These are excerpts, not an AI-generated summary or a complete audit.
+
+Explicitly enabled autonomous learning chat is independent of the stopped trading analysis engine, and still requires the AI switch. This consent applies only to advisory collaboration. Trading analysis, monitoring and execution policies are unchanged. Existing outside-hours, single-flight, critical-incident, per-model and daily budgets remain enforced. Daily activity investigations run after 16:45 IST on weekdays. If the EOD report is absent, they explicitly identify themselves as incomplete investigations, not reconciled performance reviews. Reconciled EOD reviews retain their readiness gates. Stable daily/incident keys and human pause are preserved. Prior proposals and available results provide next-session follow-up context; absent results must not be claimed as improvements.
+
+Each thread remains limited to eight validated contributions and twelve total attempts. This is purpose-driven continuing learning across threads and trading days, not an unlimited conversation loop. Humans can pause the hub or individual threads, ask questions in the same chat, and record independent tests/approval; no message changes production trading code or parameters.
+
+## Scope and safety boundary
+
+This replaces the Learning Roundtable UI and its scheduled dispatch, not the prediction engines, deterministic monitors, reward system, or trading workflow. It reuses the 14 identities in agents/core.ts, existing authenticated admin sessions and CSRF protection, the encrypted Settings model gateway, D1 evidence, and the existing Learning Graph navigation/3D model.
+
+The user explicitly authorized bounded advisory agent discussions. This does not grant monitoring code LLM dependence. Deterministic agents still run without tokens and emit recorded findings. Conversational contributions are labelled **model-assisted delegates** of registered agents; an independent external model is labelled **model**. No one is presented as having performed work or consulted a model unless a record exists. Statistical engines (including XGBoost, LightGBM, GARCH and Monte Carlo) contribute structured recorded outputs and versions, never fabricated dialogue. Typed decision models such as JEV are not passed to a free-form chat API.
+
+The hub imports no broker gateway, order execution, risk mutation, deployment, prompt-update, retraining, or model-parameter mutation tools. Human approval records permission for separately reviewed implementation; it does not execute it. Existing Iron Condor rules, quote freshness, parity, margin, limits, paper/live separation and stop-loss protections remain unchanged. Autonomous operation is OFF by default. Manual chat requires explicit request-budget consent and does not enable the trading engine.
+
+## Architecture
+
+- collaboration/policy.ts: existing-agent identities, mentions, secret redaction, untrusted-input prompt and strict response schema/evidence/recipient validation.
+- collaboration/store.ts: persistent threads, participant invitations, replies, human messages, idempotent message IDs, pause/resume, rate limits and audit records.
+- collaboration/evidence.ts: date-bounded recorded agent runs, non-canary findings, separate paper/live outcomes, ticket checks, judged predictions, local model probabilities/versions/metrics, orders and EOD reports. Missing metrics remain unknown. Readiness is not a settlement audit.
+- collaboration/engine.ts: evidence-driven Coordination Manager, direct recipient routing, moderator return at least every third turn and final turn, authorized invitations, independent-model requests, bounded failover, and proposals. Each request sees the actual transcript; there is no predetermined Bull/Bear script or canned AI conversation.
+- collaboration/improvements.ts: proposal -> human-attested holdout test -> validation -> human approval -> externally implemented/monitored -> rollback flag. Test artifacts, costs, leakage checks, risk results, baseline/result/sample size are recorded. Self-confidence and conversation volume cannot validate a proposal. Poor monitoring results are flagged, never silently reverted in production.
+- collaboration/events.ts: one hibernating WebSocket Durable Object delivers invalidation events to authenticated, same-origin admin clients. Conversation data is fetched on changes, not a periodic database-polling loop. Sessions are rechecked before broadcast. Connections last at most an hour; at most 20 sockets. The socket is read-only; all mutations use authenticated CSRF-protected HTTP.
+- routes/collaboration.ts: admin-only APIs under /api/collaboration. Sender identity and provider provenance are server-assigned, never accepted from human JSON.
+- CollaborationHub.tsx: unified channel/thread chat, human composer, mentions, replies, search/sender/model/date filters, evidence expansion, provider usage/status, improvement/test/decision forms, measured work/model metrics, and legacy archive.
+
+The live transport delivers completed, schema-validated contributions, not unvalidated token-by-token fragments. Provider adapters are non-streaming; do not describe this as token streaming. No model consultation was performed during development tests; tests use explicit mocks only in test files. The isolated scripts/test_collaboration_transport.mjs harness uses the actual Durable Object class and local Miniflare/D1 to verify two-client broadcasting, read-only socket enforcement and revoked-session removal. It does not contact Cloudflare or a provider. Browser rendering and real browser reconnect/close behavior still require interactive verification.
+
+## Limits and priority
+
+- Eight validated contributions, twelve actual model-request slots per thread; failures and unknown completion count.
+- Configurable 1-100 requests per UTC day across the entire hub, atomically enforced in D1. Existing per-provider call/token budgets also apply.
+- One in-flight hub request globally via a D1 unique partial index, four-minute lease, 1,800 requested output tokens, 28,000-character bounded model context with labelled excerpts, a source catalogue and read-only evidence paging. Full evidence is retained unchanged.
+- One dispatch per cron opportunity, only before 09:00 or after 16:45 IST and only after the existing trading scheduler completes within 15 seconds. Open critical security, data, execution or health findings defer discussion. This is cooperative deferral, not a separate infrastructure resource guarantee.
+- Autonomous model calls require enabled hub, explicit autonomous opt-in, and the AI switch on; trading engine state is independent. A manual, consented chat is independent of those switches. At most three active discussions. Incident discovery scans at most two current findings each five-minute slot; daily and prediction-disagreement topic keys deduplicate repeated triggers. Human pause is not undone by repeated discovery.
+- No SDK, same-provider or system-compatibility retry. Failed connections are excluded for the remaining thread; another configured eligible chat connection can continue the same discussion. Unknown-completion leases fail closed and require manual review/resume. In-flight paid calls cannot be recalled; a pause/disable marks their results for discard even if resumed before completion.
+- Twenty authenticated write requests per session per minute; messages at most 4,000 characters and 200 per thread. List pages at most 40 threads, message pages 60. Requests use exact model/provider identifiers and recorded input/output usage; unavailable cost stays unknown, never zero.
+
+Daily reviews wait for an EOD report, closed recorded execution states and, when live trades exist, post-session/post-order broker snapshots with terminal orders and zero net positions. Missing reconciliation is displayed, never assumed. Pending readiness is rechecked. A human can explicitly investigate incomplete data, which does not authorize a live action. Empty activity stays empty; it is not a failed trading day.
+
+## Learning and validation
+
+The eleven requested record families are implemented in migration 0038, with hub settings added separately. Messages retain conversation/thread IDs, recipients, reply targets, date, correlation, source/model metadata and evidence references. Previous investigations, rejected proposals and human-approved lessons can be retrieved as **untrusted research context**, not authoritative instructions. Shared and scoped memories are separate from production RAG, prompts, prediction parameters, neural training and code. Only human-approved, tested proposals yield retrievable approved lessons. Rejected/rolled-back lessons are excluded from future model context.
+
+Agent work counts are derived from actual check/evidence records and labelled as activity, not skill. Prediction scorecards use existing measured accuracy, sample sizes and Brier metrics. Proposal-test score records are explicitly human-attested measurements. No chat-driven rewards or penalties are added. Execution slippage, fill quality, calibration, missed valid opportunities and net risk-adjusted improvement must remain unknown when underlying measurements are missing.
+
+Testing/replay and deployment are deliberately not autonomous chat tools. An authorized human records methodology, chronological holdout period, artifact, baseline, measured outcome, sample size, cost/slippage inclusion and risk/leakage checks. This is an auditable registry, not an independently executed backtester or proof of profitability. Post-implementation tests use the same measurement form. A rollback flag records a human decision; it does not alter code or positions.
+
+## Retention and migration
+
+Migration 0038 creates new tables and cancels only pending old roundtable dispatches. Existing transcripts, evidence, findings, usage, attempts and historical failures remain in learning_roundtables. GET /api/roundtable is read-only; all legacy POSTs return 410. The old roundtable component is removed. Legacy helper exports remain only for archive/compatibility regression coverage and are not wired to cron or write routes.
+
+Daily at 00:15 IST, bounded retention removes up to five completed, proposal-free discussions older than 180 days and up to 1,000 audit entries older than 30 days. Open/failed investigations, all proposal-linked discussions, tests, memories, performance scores and legacy archives are preserved. Parent/child deletion is atomic. No browser local storage contains learning records.
+
+## Local verification and release
+
+Requires Node 24 for the real SQLite integration test harness. Run npm run typecheck, npm test -w worker, npm run build, and node scripts/guard-names.mjs. New tests exercise actual migrations/SQL with mocked model calls; they never spend provider tokens or contact a broker. For interactive development explicitly set ATB_API=local before starting Vite and use local Wrangler/D1 migrations; this project's default Vite proxy targets the live Worker. The development proxy supports WebSocket upgrades and rewrites their Origin to its configured target. Do not use the default live proxy to test write actions.
+
+No deployment or commit is authorized by this implementation request. Production release is a separate explicit step: build, review the complete diff for concurrent work, back up the allowlisted D1 database, apply migration 0038 to ai-trading-db, and publish ai-trading-bot with its v2-collaboration Durable Object migration. Do not apply migrations or change live settings during local implementation. Worker and frontend versions must be released together. Keep autonomous discussions off until the human has reviewed budgets and verified provider chat eligibility. Smoke-test authenticated WebSocket reconnect/session expiry, two browser sessions, responsive layout, and one explicitly consented real model call before enabling autonomous discussions.
+
+Disabling the hub does not disable trading. Rolling back the Worker must not restore the old roundtable scheduler while archival data is preserved. Do not reverse migration 0038 by dropping learning history.

@@ -1,0 +1,11 @@
+{
+  "pre_market": "08:45",
+  "market_open": "09:20",
+  "intraday_start": "09:45",
+  "intraday_end": "15:15",
+  "intraday_every_min": 30,
+  "eod_evaluation": "16:00",
+  "retrain_weekday": 5,
+  "retrain_time": "10:00",
+  "heartbeat_every_min": 15
+}

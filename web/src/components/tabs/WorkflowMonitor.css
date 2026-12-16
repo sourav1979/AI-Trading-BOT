@@ -1,0 +1,23 @@
+.workflow-monitor .workflow-tag { font: 10px ui-monospace, monospace; letter-spacing: .12em; color: #64748b; margin-left: 10px; }
+.workflow-viewport { background: #101e33; border: 1px solid #304861; border-radius: 14px; overflow: hidden; color: #d9e9fa; }
+.workflow-toolbar, .workflow-caption { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 18px; }
+.workflow-toolbar { border-bottom: 1px solid #2a3f59; font: 12px ui-monospace, monospace; letter-spacing: .04em; }
+.workflow-toolbar button { background: #213852; color: #e4f1ff; border: 1px solid #486681; border-radius: 6px; padding: 7px 12px; margin-left: 8px; cursor: pointer; }
+.workflow-toolbar button:disabled { opacity: .5; cursor: default; }
+.workflow-canvas { height: clamp(400px, 52vw, 610px); touch-action: none; }
+.workflow-label { background: #14283eeF; border: 1px solid; border-radius: 7px; padding: 6px 10px; color: #f0f7ff; white-space: nowrap; font: 600 12px system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 18px #0005; }
+.workflow-label small { display: block; font: 9px ui-monospace, monospace; color: #b2c6dc; margin-top: 3px; }
+.workflow-label.is-selected { background: #2d4561; box-shadow: 0 0 18px #67d7ef40; }
+.workflow-caption { font-size: 11px; color: #adc2d9; border-top: 1px solid #2a3f59; }
+.workflow-caption i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 0 4px 0 10px; }
+.workflow-stages { display: flex; gap: 6px; flex-wrap: wrap; padding: 14px 0 10px; }
+.workflow-stages button, .workflow-path-step { border: 1px solid #8ba4bb; border-radius: 5px; padding: 5px 9px; background: transparent; color: inherit; font-size: 12px; cursor: pointer; }
+.workflow-stages button[aria-pressed=true] { background: #226483; color: white; border-color: #226483; }
+.workflow-path-step { margin: 3px; }
+.workflow-inspector { padding: 14px 16px; border: 1px solid #8ba4bb60; border-left: 3px solid #369bb9; border-radius: 6px; margin-bottom: 14px; }
+.workflow-inspector strong { display: block; margin-bottom: 5px; }
+.workflow-inspector span, .workflow-inspector p { font-size: 13px; overflow-wrap: anywhere; }
+.workflow-inspector p { margin: 8px 0; }
+.workflow-monitor button:focus-visible { outline: 3px solid #38bdf8; outline-offset: 3px; }
+.workflow-fallback { padding: 30px; color: #d9e9fa; }
+@media (max-width: 600px) { .workflow-toolbar { padding: 12px; } .workflow-toolbar button { margin: 5px 6px 0 0; } .workflow-caption { padding: 12px; } }

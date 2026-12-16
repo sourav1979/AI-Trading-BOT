@@ -1,0 +1,8 @@
+{
+  "PRE_MARKET_min": 60,
+  "MARKET_OPEN_min": 45,
+  "INTRADAY_min": 45,
+  "MANUAL_min": 45,
+  "STARTUP_min": 45,
+  "after_close_until": "09:15"
+}

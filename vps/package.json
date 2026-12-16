@@ -1,0 +1,18 @@
+{
+  "name": "ai-trading-bot-vps",
+  "private": true,
+  "type": "module",
+  "description": "Oracle VPS daemons for ai-trading-bot (outbound-only to the Worker; HMAC-signed).",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "gateway": "node gateway/index.mjs",
+    "backfill": "node ingest/backfill.mjs",
+    "live": "node ingest/live.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0",
+    "fflate": "^0.8.2"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "first_decision": "09:30",
+  "last_decision": "15:15",
+  "step_min": 15,
+  "min_bars": 15,
+  "min_train_days": 250,
+  "step_days": 21
+}

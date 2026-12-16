@@ -1,0 +1,39 @@
+// ai-trading-bot — standalone Worker. Resource names here are checked by scripts/guard-names.mjs;
+// never point any binding at a resource outside that allowlist (AI_TRADING_AGENTS.md §1).
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "ai-trading-bot",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ai-trading-db",
+      "database_id": "7e16d582-8117-4eb0-884b-5bd8360020ca",
+      "migrations_dir": "../migrations"
+    }
+  ],
+  "vectorize": [
+    { "binding": "VECTORS", "index_name": "ai-trading-vector-index" }
+  ],
+  "ai": { "binding": "AI" },
+  // Latest live ticks in memory (worker/src/live/ticks-do.ts) — keeps the 3-second feed out of D1.
+  "durable_objects": {
+    "bindings": [{ "name": "LIVE", "class_name": "LiveTicks" }, { "name": "HUB", "class_name": "CollaborationEvents" }, { "name": "SYNC", "class_name": "DataSync" }, { "name": "AUTH", "class_name": "AuthState" }]
+  },
+  "migrations": [{ "tag": "v1-live-ticks", "new_sqlite_classes": ["LiveTicks"] }, { "tag": "v2-collaboration", "new_sqlite_classes": ["CollaborationEvents"] }, { "tag": "v3-data-sync", "new_sqlite_classes": ["DataSync"] }, { "tag": "v4-auth-state", "new_sqlite_classes": ["AuthState"] }],
+  // Cron schedules are UTC. 03:45 UTC = 09:15 IST, 11:15 UTC = 16:45 IST.
+  "triggers": {
+    "crons": ["* * * * *"]
+  },
+  "observability": { "enabled": true }
+}

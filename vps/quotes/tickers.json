@@ -1,0 +1,45 @@
+{
+  "comment": "Global quotes scraped by vps/quotes/scraper.js. `instrument` is the key stored in D1 (global_macro_quotes.instrument) and shown on /global — keep it in sync with INSTRUMENTS in worker/src/routes/datasources.ts. Selectors are tried in order; {symbol} is replaced with the ticker.",
+  "intervalMinutes": 15,
+  "navigationTimeoutMs": 30000,
+  "selectorTimeoutMs": 15000,
+  "providers": {
+    "yahoo": {
+      "url": "https://finance.yahoo.com/quote/{symbol}/",
+      "price": [
+        "[data-testid=\"qsp-price\"]",
+        "fin-streamer[data-field=\"regularMarketPrice\"][data-symbol=\"{symbol}\"]",
+        "[data-test=\"qsp-price\"]"
+      ],
+      "changePct": [
+        "[data-testid=\"qsp-price-change-percent\"]",
+        "fin-streamer[data-field=\"regularMarketChangePercent\"][data-symbol=\"{symbol}\"]",
+        "[data-test=\"qsp-price-change-percent\"]"
+      ],
+      "consentButtons": ["button.reject-all", "button[name=\"reject\"]", "button.accept-all", "button[name=\"agree\"]"],
+      "apiFallback": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=1d&interval=1d"
+    },
+    "investing": {
+      "url": "https://www.investing.com/{path}",
+      "price": ["[data-test=\"instrument-price-last\"]"],
+      "changePct": ["[data-test=\"instrument-price-change-percent\"]"],
+      "consentButtons": ["#onetrust-reject-all-handler", "#onetrust-accept-btn-handler"]
+    }
+  },
+  "tickers": [
+    { "instrument": "DJI",   "name": "Dow Jones Industrial Average", "group": "US Equities",          "provider": "yahoo", "symbol": "^DJI" },
+    { "instrument": "SPX",   "name": "S&P 500",                      "group": "US Equities",          "provider": "yahoo", "symbol": "^GSPC" },
+    { "instrument": "IXIC",  "name": "Nasdaq Composite",             "group": "US Equities",          "provider": "yahoo", "symbol": "^IXIC" },
+    { "instrument": "DAX",   "name": "DAX",                          "group": "European Equities",    "provider": "yahoo", "symbol": "^GDAXI" },
+    { "instrument": "N225",  "name": "Nikkei 225",                   "group": "Asian Equities",       "provider": "yahoo", "symbol": "^N225" },
+    { "instrument": "SSEC",  "name": "Shanghai Composite",           "group": "Asian Equities",       "provider": "yahoo", "symbol": "000001.SS" },
+    { "instrument": "HSI",   "name": "Hang Seng Index",              "group": "Asian Equities",       "provider": "yahoo", "symbol": "^HSI" },
+    { "instrument": "WTI",   "name": "WTI Crude Oil",                "group": "Commodities & FX",     "provider": "yahoo", "symbol": "CL=F" },
+    { "instrument": "BRENT", "name": "Brent Crude Oil",              "group": "Commodities & FX",     "provider": "yahoo", "symbol": "BZ=F" },
+    { "instrument": "GOLD",  "name": "Gold Futures",                 "group": "Commodities & FX",     "provider": "yahoo", "symbol": "GC=F" },
+    { "instrument": "DXY",   "name": "US Dollar Index",              "group": "Commodities & FX",     "provider": "yahoo", "symbol": "DX-Y.NYB" },
+    { "instrument": "US10Y", "name": "US 10-Year Treasury Yield",    "group": "Fixed Income",         "provider": "yahoo", "symbol": "^TNX",
+      "comment": "Yahoo historically quotes ^TNX ×10 (42.5 = 4.25%). Divided by 10 only when the raw value is above 15, so it stays right if Yahoo shows the plain yield.",
+      "divideBy": 10, "divideIfAbove": 15 }
+  ]
+}

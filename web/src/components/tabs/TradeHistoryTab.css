@@ -1,0 +1,87 @@
+/* Trade history page: a compact layout built on the app's tokens (--surface, --border, --muted, --pass, --fail). */
+
+.th-page { display: flex; flex-direction: column; gap: 8px; }
+
+/* Toolbar: title, date range and presets on one line where the width allows. */
+.th-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 8px 12px; }
+.th-title { font-size: 15px; font-weight: 750; letter-spacing: -0.2px; }
+.th-title span { margin-left: 8px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.th-range { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.th-range label { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
+.th-range input[type='date'] {
+  font: inherit; font-size: 12px; padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface); color: var(--text); color-scheme: inherit;
+}
+
+/* Venue switch: one venue is shown at a time, with its trade count. */
+.th-venue-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.th-venue-row .segmented-pill-group button .th-count { margin-left: 6px; font-family: var(--font-data); font-size: 11px; color: var(--muted); }
+.th-venue-row .segmented-pill-group button.active .th-count,
+.th-venue-row .segmented-pill-group button[aria-selected='true'] .th-count { color: var(--muted); }
+.th-venue-note { font-size: 11.5px; color: var(--muted); }
+
+/* KPI strip: one bordered band of cells instead of a card per figure. */
+.th-kpis {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+}
+.th-kpi { padding: 7px 10px 8px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); min-width: 0; }
+.th-kpi-label { display: block; font-size: 10.5px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); white-space: nowrap; }
+.th-kpi-value { display: block; margin-top: 1px; font-family: var(--font-data); font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.th-kpi-sub { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.th-foot { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0 2px; font-size: 11.5px; color: var(--muted); }
+.th-foot b { font-weight: 650; color: var(--text); font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+
+/* Chart card: tight padding around the performance chart. */
+.th-chart { padding: 8px 10px; }
+
+/* Trades table */
+.th-table-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 8px 12px 6px; }
+.th-table-head h2 { font-size: 13.5px; margin: 0; }
+.th-table-head span { font-size: 11.5px; color: var(--muted); }
+.th-table-wrap { overflow: auto; max-height: 540px; border-top: 1px solid var(--border); }
+.th-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.th-table th {
+  position: sticky; top: 0; z-index: 1; background: var(--surface-2); color: var(--muted);
+  font-size: 10.5px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.35px;
+  padding: 5px 8px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--border);
+}
+.th-table td { padding: 5px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
+.th-table tr:last-child td { border-bottom: 0; }
+.th-table th.num, .th-table td.num { text-align: right; }
+.th-table td.num { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+.th-row { cursor: pointer; }
+.th-row:hover td, .th-row:focus-visible td { background: var(--surface-2); }
+.th-row:focus-visible { outline: none; }
+.th-row.open td { background: var(--surface-2); border-bottom-color: transparent; }
+.th-sub { display: block; font-size: 11px; color: var(--muted); }
+.th-pnl-pct { display: block; font-size: 11px; color: inherit; }
+.th-time { color: var(--muted); font-family: var(--font-data); font-size: 11.5px; margin-left: 4px; }
+.th-clip { display: block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.th-clip.exit { max-width: 200px; }
+.th-chev { display: inline-block; width: 10px; color: var(--muted); font-size: 10px; transition: transform 0.15s ease; }
+.th-row.open .th-chev { transform: rotate(90deg); }
+.th-dir { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 10.5px; font-weight: 700; margin-right: 6px; vertical-align: 1px; background: var(--surface-2); color: var(--muted); }
+.th-dir.bull { background: var(--pass-bg); color: var(--pass); }
+.th-dir.bear { background: var(--fail-bg); color: var(--fail); }
+.th-result { display: inline-block; min-width: 42px; text-align: center; padding: 1px 6px; border-radius: 4px; font-size: 10.5px; font-weight: 700; background: var(--surface-2); color: var(--muted); }
+.th-result.win { background: var(--pass-bg); color: var(--pass); }
+.th-result.loss { background: var(--fail-bg); color: var(--fail); }
+
+/* Expanded detail row: the full texts and the figures behind the row. */
+.th-detail td { white-space: normal; background: var(--surface-2); padding: 8px 12px 10px; border-bottom: 1px solid var(--border); }
+.th-detail-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 16px; }
+.th-detail h4 { margin: 0 0 3px; font-size: 10.5px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.35px; color: var(--muted); }
+.th-detail p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--text); }
+.th-detail .wide { grid-column: span 2; }
+.th-empty { padding: 18px; text-align: center; color: var(--muted); font-size: 12.5px; }
+
+@media (max-width: 900px) {
+  .th-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  .th-toolbar { padding: 8px 10px; }
+  .th-detail-grid { grid-template-columns: 1fr; }
+  .th-detail .wide { grid-column: auto; }
+  .th-clip { max-width: 180px; }
+}

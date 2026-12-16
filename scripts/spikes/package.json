@@ -1,0 +1,22 @@
+{
+  "name": "ai-trading-bot-spikes",
+  "private": true,
+  "type": "module",
+  "description": "Phase 0 connectivity spikes. Each spike writes results/<name>.json; report.mjs builds REPORT.md.",
+  "scripts": {
+    "env": "node env-check.mjs",
+    "cloudflare": "node cloudflare.mjs",
+    "embeddings": "node embeddings.mjs",
+    "news": "node news.mjs",
+    "bhavcopy": "node bhavcopy.mjs",
+    "telegram": "node telegram.mjs",
+    "angel": "node angel.mjs",
+    "global-quotes": "node global-quotes.mjs",
+    "report": "node report.mjs"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "playwright": "^1.49.0",
+    "ws": "^8.18.0"
+  }
+}

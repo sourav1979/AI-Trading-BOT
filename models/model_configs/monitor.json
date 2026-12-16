@@ -1,0 +1,8 @@
+{
+  "check_every_sec": 60,
+  "max_restarts_per_hour": 3,
+  "stale_prediction_min": 90,
+  "accuracy_window": 40,
+  "accuracy_min_sessions": 3,
+  "accuracy_drop": 0.1
+}

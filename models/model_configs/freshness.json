@@ -1,0 +1,6 @@
+{
+  "daily_max_lag_days": 1,
+  "chain_max_lag_days": 2,
+  "intraday_max_age_min": 20,
+  "global_max_age_min": 60
+}

@@ -1,0 +1,9 @@
+{
+  "paths": 10000,
+  "seed_from_date": true,
+  "levels_pct": [
+    1.0,
+    2.0,
+    3.0
+  ]
+}

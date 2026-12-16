@@ -1,0 +1,8 @@
+{
+  "k_regimes": 3,
+  "refit_every_days": 63,
+  "min_train_days": 500,
+  "fit_window": 1000,
+  "high_vol_ratio": 1.6,
+  "trend_sharpe": 0.05
+}

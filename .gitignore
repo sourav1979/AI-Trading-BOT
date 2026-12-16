@@ -1,0 +1,57 @@
+# Secrets & credentials — never commit
+.env
+.env.*
+ssh-key-2026-10-10.key
+ssh-key-2026-10-10.key.pub
+*.key
+*.pem
+
+# Dependencies & build output
+node_modules/
+dist/
+build/
+.wrangler/
+.dev.vars
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Scraper local logs/state (vps/quotes)
+vps/quotes/data/
+
+# Local prediction engine (laptop): venv, trained artifacts, caches, logs
+models/.venv/
+models/trained_models/
+data/local_cache/
+logs/
+__pycache__/
+*.pyc
+
+# Templates are safe to commit (the .env.* rule above would hide them)
+!.env.example
+
+# Local scratch work and copies of other projects — never part of this repo
+scratch/
+trading-worker-check.js
+
+# Lock files Office leaves next to open documents
+~$*
+
+# Your personal words and other projects' names, used by guard-names.mjs and export-public.mjs
+config/private-names.txt
+
+# Build previews
+worker/scratch/
+
+# Private material — stays on this PC, never published (see scripts/check-public.mjs)
+*.private.*
+!*.private.example.*
+*.bundle
+docs/AI_TRADING_BOT_PRODUCT_PRESENTATION*
+docs/GREENFIELD_INSTALLATION_AND_DEPLOYMENT_GUIDE.docx
+docs/chart_assets/
+scripts/generate_html_presentation.py
+scripts/generate_presentation.py
+scripts/generate_presentation_assets.py

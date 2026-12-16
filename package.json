@@ -1,0 +1,14 @@
+{
+  "name": "ai-trading-bot",
+  "private": true,
+  "description": "NIFTY AI directional trading system — standalone Cloudflare Worker, React dashboard and Oracle VPS daemons.",
+  "workspaces": ["worker", "web"],
+  "scripts": {
+    "guard": "node scripts/guard-names.mjs",
+    "build": "npm run build -w web",
+    "typecheck": "npm run typecheck -w worker && npm run typecheck -w web",
+    "test": "npm test -w worker",
+    "db:migrate": "npm run guard && node scripts/run-wrangler.mjs d1 migrations apply ai-trading-db --remote",
+    "deploy": "npm run guard && npm run build && node scripts/run-wrangler.mjs deploy"
+  }
+}

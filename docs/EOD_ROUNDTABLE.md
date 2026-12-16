@@ -1,0 +1,29 @@
+# Learning Graph advisory roundtable
+
+Historical implementation notes. The Collaboration Hub replaces this workflow; see docs/COLLABORATION_HUB.md. Old discussions are read-only archives, not active review jobs.
+
+User-authorized scope (2026-10-27, including the requested manual-start correction): an end-of-day research discussion displayed in readable English on Learning Graph. This is a narrow exception to the LLM-use list in AI_TRADING_AGENTS.md section 5, not permission to add tokens to deterministic monitoring agents.
+
+## Operation
+
+- The existing 16:45 IST job queues a review after its deterministic report and learning snapshot. No report means no review. Deployment does not backfill or start a paid review.
+- Automatic reviews require engine_running and ai_active to be on. The normal afternoon engine stop can skip the automatic review. User-authorized manual reviews are one-off advisory/explain requests and may run with either or both settings off, after explicit consent in both the UI and API. They never turn on the engine or AI analysis and never change paper/live trading. A skipped day can be started manually with consent.
+- Reviews run only before 09:00 or after 16:45 IST. A protected manual request requires the usual session and CSRF header, a completed-day report, and explicit UI token consent. Only one review may be pending across all dates.
+- Each minute the cron independently advances at most one role: Data Auditor, Execution Reviewer, Quant Reviewer, Final Synthesizer. The first three receive the same frozen evidence but not each other's replies. The final role compares all three. Roles can share models; this is not statistical independence or a conversation among the deterministic safety agents.
+- Each role can try at most three distinct eligible models (raised from two on 2026-10-27 with the user's approval), within eight requests maximum per date and 1,800 requested output tokens per call. A failed or invalid response can queue a different tested, enabled, budget-available analysis model for the same role. Failed connections are excluded for the rest of the review; typed decision models are not eligible for free-form discussion. No same-provider retry, compatibility retry, or SDK retry is made. Existing provider daily budgets apply; input tokens and provider-specific reasoning charges are additional. These are caps on requested generation, not a guaranteed currency cost ceiling.
+- A four-minute atomic lease prevents overlapping cron calls from duplicating a reviewer. The attempt is recorded before dispatch. An expired lease fails closed rather than retrying a potentially billed request. Pending reviews expire after 30 minutes. Explicit manual resume grants a fresh 30-minute processing window without resetting request counts.
+- For automatic reviews, stopping the engine or AI analysis prevents further dispatches. Manual reviews are independent of those switches: use Stop remaining reviewers in the roundtable to cancel their remaining calls. A request already sent cannot be recalled and may still incur usage. Partial messages are preserved. A failed review can be explicitly resumed with fresh consent if its per-role and total limits allow; completed and cancelled reviews cannot be restarted. Older reviews retain their four-request consent until the user explicitly approves the new eight-request total. Older dashboard clients must refresh before submitting the updated consent. Usage is logged with purpose REVIEW and run ID roundtable_YYYY-MM-DD. Aggregate REVIEW usage appears in AI Usage; check System Errors for failures.
+
+## Evidence and output
+
+An additional evidence source includes the saved EOD agent-trust and local-model snapshot (at most 30 agents and 48 model/horizon metrics), with an explicit warning that local-model results are rolling live30d metrics, not one-day performance. Missing snapshots remain unknown. Only allowlisted metric fields are copied; raw model settings and credentials are never included. The frozen evidence pack is capped at 32,000 characters before any AI call.
+
+The frozen evidence includes the recorded EOD reflection, date-bounded closed-trade aggregates separated by PAPER/LIVE, the latest 25 closed trades, ticket validation counts, and direction judgments for up to 20 model connections. Closed-trade dates use IST boundaries, including trades opened earlier. The original EOD report may use a different trade-selection basis; the prompt and evidence explicitly disclose this. Missing charges and absent settlement/fill/latency evidence must not be invented. Small samples and direction accuracy do not establish profitability.
+
+Messages and findings are schema-checked, length-bounded, and required to cite known evidence IDs. The UI renders English text, not raw JSON or model HTML. An AI-reported observation is not independently verified. Reviewers must identify uncertainty, hypotheses, proposed paper/shadow tests and measurable acceptance criteria. They have no tools. Output is never executed.
+
+This subsystem writes only its review state/transcript and ordinary DB-operation, AI-usage and error logs. It does not place orders, adjust limits, approve settings, retrain models, modify code, reward/punish agents, or insert generated hypotheses into trusted RAG memory. Existing EOD behavior is unchanged. Human review and out-of-sample paper/shadow evidence are prerequisites for considering any future live change. No profit guarantee is made.
+
+## Deployment
+
+Apply migrations/0035_learning_roundtable.sql and migrations/0036_roundtable_failover.sql to the allowlisted ai-trading-db before deploying the Worker. Migration 0036 preserves transcripts, attempts, failed status, and the original four-request budget; deployment never automatically resumes a failed review. The existing 3D Learning Graph remains in place above the roundtable. No provider credentials or trading settings are changed.

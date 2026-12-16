@@ -1,0 +1,5 @@
+# Copy to config/private-names.txt (gitignored), one entry per line. Lines starting with # are ignored.
+# scripts/guard-names.mjs refuses a deploy if worker/wrangler.jsonc mentions any entry (e.g. other projects' resources).
+# scripts/export-public.mjs refuses a public export if any file contains an entry (e.g. your username or email).
+# my-other-project
+# my-github-username
