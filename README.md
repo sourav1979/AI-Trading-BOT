@@ -604,7 +604,7 @@ The local dashboard sends `/api` requests to your live Worker when `config/.env`
 - Private study notes can go in `worker/src/ai/varsity-notes.private.ts` (gitignored). The deploy scripts include
   them in the Worker without committing them.
 - If a token is ever exposed, revoke it at its provider (for example with @BotFather) and set a new one.
-- Report vulnerabilities privately through GitHub's *Report a vulnerability* button, not in public issues.
+- Report vulnerabilities privately through GitHub's *Report a vulnerability* button, not in public issues. See [SECURITY.md](SECURITY.md) for the full policy, response times and scope.
 
 ## Contributing
 
