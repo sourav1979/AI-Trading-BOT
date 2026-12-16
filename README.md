@@ -1,10 +1,13 @@
 <div align="center">
 
-<img src="docs/assets/social-preview.png" alt="AI Trading BOT — Multi-Model AI Consensus for NIFTY Options" width="100%" />
+<img src="docs/assets/social-preview.png" alt="AI Trading BOT — Multi-Model AI Consensus for Index Options (NIFTY, with Bank Nifty and Sensex on the roadmap)" width="100%" />
 
 # 🤖 AI Trading BOT
 
-**A multi-model AI trading assistant for NIFTY index options, with risk rules enforced on the server.**
+**A multi-model AI trading assistant for Indian index options, with risk rules enforced on the server.**
+
+Trades **NIFTY** options today · already collects **Bank Nifty** data · designed to extend to **Bank Nifty, Sensex**
+and other index options ([see supported indices](#supported-indices)).
 
 Several AI models vote on every trade idea. A rule-based engine, local machine-learning forecasts and 14 monitoring
 agents check the result, and the server's risk limits always have the final say.
@@ -52,6 +55,7 @@ Ready to deploy to your own Cloudflare account? Jump to [Getting started](#getti
 ## Table of contents
 
 - [Overview](#overview)
+- [Supported indices](#supported-indices)
 - [Key features](#key-features)
 - [Architecture](#architecture)
 - [How a trade decision is made](#how-a-trade-decision-is-made)
@@ -87,7 +91,7 @@ Ready to deploy to your own Cloudflare account? Jump to [Getting started](#getti
 
 ## Overview
 
-The bot watches the NIFTY index and its options chain during market hours. When the evidence lines up, it asks
+The bot watches an index (NIFTY today) and its option chain during market hours. When the evidence lines up, it asks
 every connected AI model for a trade idea. Each model votes. The weighted majority becomes a draft **trade ticket**,
 which a second model refines and a validator checks against hard risk rules. The ticket then goes to you
 (**Manual** mode) or is executed automatically (**AUTO** mode), on a **paper** account by default.
@@ -105,6 +109,29 @@ It runs on your own accounts:
 Read [`AI_TRADING_AGENTS.md`](AI_TRADING_AGENTS.md) for the binding risk and safety rules, and
 [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the full design.
 
+## Supported indices
+
+The system is built for **index options trading**. The analysis, AI pipeline, risk rules and execution are
+index-agnostic in design, but today they are wired to one underlying:
+
+| Index | Exchange | Status |
+|-------|----------|--------|
+| **NIFTY 50** | NSE | ✅ **Fully supported:** live data, option-chain analysis, AI predictions, paper and live trading |
+| **Bank Nifty** | NSE | 🟡 **Data only:** live ticks, 5-year candles, Bhavcopy option chains, PCR and max pain are collected; trading is on the roadmap |
+| **Sensex** | BSE | 🔜 **Roadmap:** needs BSE quotes and option chains in the VPS gateway and ingest |
+| Other index options (FINNIFTY, MIDCPNIFTY, Bankex…) | NSE / BSE | 🔜 **Roadmap:** same steps as below |
+
+> Don't point the bot at Bank Nifty or Sensex expecting it to trade them yet: the engine still analyses and trades
+> NIFTY. Contributions that add another index are welcome.
+
+**What adding an index involves**
+
+1. **Contract settings:** add a `market_config` row (lot size, strike step, freeze quantity) from the broker's instrument master.
+2. **Data:** add the index to the VPS ingest (`vps/ingest/live.mjs`, `vps/ingest/bhavcopy.mjs`, `vps/lib/angel-data.mjs`). Bank Nifty is already there; Sensex needs BSE support.
+3. **Engine and trading:** replace the fixed `'NIFTY'` underlying in `worker/src/engine/signals.ts` and `worker/src/trading/` with a selected index.
+4. **Dashboard:** add an index selector and show the chosen index on the chart and tickets.
+5. **Tests:** add engine and sizing tests for the new index's lot size and strike step.
+
 ## Key features
 
 | Area | What you get |
@@ -112,6 +139,7 @@ Read [`AI_TRADING_AGENTS.md`](AI_TRADING_AGENTS.md) for the binding risk and saf
 | 🧠 **AI consensus** | Every tested AI model (Anthropic, Gemini, any OpenAI-compatible API or custom HTTP) votes on each run. A weighted majority picks the direction; a different model refines the ticket |
 | 📈 **Signal engine** | PCR, OI walls, IV, VWAP, SuperTrend, MACD, ADX, ATR, CPR, volume profile, expected move, gap and exhaustion rules, all computed without AI tokens |
 | 🛡️ **Risk first** | Server-enforced lot caps, daily loss limit, mandatory stop-loss, max open positions, forced square-off at 15:15 IST and a kill switch |
+| 📊 **Index options** | Built for index options: NIFTY today, Bank Nifty data already collected, Bank Nifty and Sensex on the roadmap |
 | 🎯 **Strategies** | Directional buys (CE/PE), debit and credit spreads, straddles, strangles, iron condors and iron flies |
 | 📝 **Paper & live** | Paper trading by default. Live trading needs a dashboard confirmation **and** a Telegram approval |
 | 🕵️ **14 agents** | Deterministic monitors for health, data, security, execution, unauthorized trades and more, with trust scores and planted "canary" tests |
@@ -438,7 +466,7 @@ commands.
 
 | Page | What it shows |
 |------|---------------|
-| Live Analysis | NIFTY chart, live indicators, engine snapshot and market status |
+| Live Analysis | Index chart (NIFTY), live indicators, engine snapshot and market status |
 | AI Suggestion | The current ticket: votes per model, original vs refined ticket, validation results |
 | Trading | Paper/Live switch, open positions, execute panel and lot-sizing breakdown |
 | Trade History | Every trade with entry, exit, P&L, reasons and agent checks |

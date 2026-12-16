@@ -1,7 +1,7 @@
 {
   "name": "ai-trading-bot",
   "private": true,
-  "description": "NIFTY AI directional trading system — standalone Cloudflare Worker, React dashboard and Oracle VPS daemons.",
+  "description": "Multi-model AI trading system for Indian index options (NIFTY today; Bank Nifty and Sensex on the roadmap) — Cloudflare Worker, React dashboard and VPS daemons.",
   "workspaces": ["worker", "web"],
   "scripts": {
     "guard": "node scripts/guard-names.mjs",

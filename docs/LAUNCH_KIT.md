@@ -18,7 +18,7 @@ A ready-to-use playbook for launching **AI Trading BOT** across developer commun
 ## 2. Hacker News (`Show HN`)
 
 **Title:**
-> Show HN: Multi-model AI trading system for NIFTY options on Cloudflare Workers
+> Show HN: Multi-model AI trading system for Indian index options on Cloudflare Workers
 
 **First Comment (post immediately after submitting):**
 > Hi HN! I built **AI Trading BOT** because single-LLM trading bots are brittle—one hallucinated strike or position size can blow up an account.
@@ -31,7 +31,7 @@ A ready-to-use playbook for launching **AI Trading BOT** across developer commun
 > - **Paper trading by default:** Live execution requires explicit dashboard + Telegram approval.
 >
 > Current limitations:
-> - Built specifically around Indian NIFTY index options (IST market hours, Angel One / Upstox).
+> - Trades NIFTY index options today (IST market hours, Angel One / Upstox). Bank Nifty data is already collected; Bank Nifty and Sensex trading are on the roadmap.
 > - Self-hosted on your own Cloudflare account (Workers Paid recommended for Cron/DO headroom).
 >
 > Happy to answer any questions about the LangGraph pipeline, Cloudflare D1 free-tier optimizations, or the 14-agent watchdog architecture!
@@ -41,7 +41,7 @@ A ready-to-use playbook for launching **AI Trading BOT** across developer commun
 ## 3. Reddit Posts
 
 ### `r/algotrading` / `r/IndianStockMarket`
-**Title:** `I open-sourced a multi-model AI consensus engine for NIFTY options where server-side risk rules always override the LLM`
+**Title:** `I open-sourced a multi-model AI consensus engine for Indian index options (NIFTY today, Bank Nifty and Sensex next) where server-side risk rules always override the LLM`
 
 **Body:**
 - Explain the problem: single-LLM prompts hallucinate strikes, ignore OI walls, or over-leverage.
