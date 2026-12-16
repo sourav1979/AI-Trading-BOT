@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/social-preview.png" alt="ai_trading_bot — Multi-Model AI Consensus for NIFTY Options" width="100%" />
+
 # 🤖 ai_trading_bot
 
 **A multi-model AI trading assistant for NIFTY index options, with risk rules enforced on the server.**
@@ -16,11 +18,41 @@ agents check the result, and the server's risk limits always have the final say.
 ![LangGraph](https://img.shields.io/badge/LangGraph-orchestration-1C3C3C)
 ![Tests](https://img.shields.io/badge/tests-724%20passing-brightgreen)
 
+[60-Second Quick Start](#60-second-quick-start) · [Architecture](#architecture) · [Contributing](CONTRIBUTING.md) · [Launch Kit](docs/LAUNCH_KIT.md)
+
 </div>
 
 > **Disclaimer.** This is experimental software, not investment advice. Trading derivatives can lose more than
 > you put in. Run it in **paper mode** until you understand it, and use live trading at your own risk. The code
 > comes with no warranty (see [LICENSE](LICENSE)).
+
+## Why `ai_trading_bot`?
+
+Single-LLM trading bots fail in predictable ways: one hallucinated strike, ignored OI wall, or oversized lot can wipe out a week of gains. `ai_trading_bot` treats LLMs as **advisory voters**, never as unchecked order routers:
+
+- **Deterministic signals first:** Computes PCR, OI walls, IV, VWAP, SuperTrend, MACD, ADX, CPR, and exhaustion rules in TypeScript before spending a single AI token.
+- **Multi-model consensus:** Every tested LLM (Anthropic, Gemini, OpenAI-compatible) votes; a separate model refines the ticket; a validator enforces hard server-side lot caps, daily loss limits, and mandatory stop-loss.
+- **Self-auditing 24/7:** 14 monitoring agents + planted canary tests continuously verify data freshness, security, and execution integrity.
+
+<p align="center">
+  <img src="docs/chart_assets/chart_dashboard_preview.png" alt="Live Dashboard Preview" width="49%" />
+  <img src="docs/chart_assets/chart_consensus_animated.gif" alt="Multi-Model Consensus Flow" width="49%" />
+</p>
+
+## 60-Second Quick Start
+
+Run the TypeScript checks, 724 unit tests, and local dashboard + Worker in under a minute (no cloud account required):
+
+```bash
+git clone https://github.com/<you>/ai_trading_bot.git
+cd ai_trading_bot
+npm install
+npm test                 # runs 724 unit tests in worker/
+npm run dev -w worker    # starts local API on http://127.0.0.1:8787
+npm run dev -w web       # starts React dashboard on http://localhost:5180
+```
+
+Ready to deploy to your own Cloudflare account? Jump to [Getting started](#getting-started).
 
 ## Table of contents
 
@@ -595,6 +627,10 @@ The local dashboard sends `/api` requests to your live Worker when `config/.env`
   them in the Worker without committing them.
 - If a token is ever exposed, revoke it at its provider (for example with @BotFather) and set a new one.
 - Report vulnerabilities privately through GitHub's *Report a vulnerability* button, not in public issues.
+
+## Contributing
+
+Contributions, bug reports, and feature ideas are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, good first issues, and safety guidelines.
 
 ## License
 

@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Typecheck, Test & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Guard Cloudflare resource names
+        run: npm run guard
+
+      - name: Typecheck (worker & web)
+        run: npm run typecheck
+
+      - name: Run Worker unit tests
+        run: npm test
+
+      - name: Build web dashboard
+        run: npm run build
