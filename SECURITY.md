@@ -45,38 +45,7 @@ Please include:
 
 Never include real API keys, broker tokens, passwords, OTPs or personal data in a report. Use placeholders.
 
-## What to Expect
-
-| Step                         | Target time                     |
-| ---------------------------- | ------------------------------- |
-| Confirm we received it       | Within 3 working days           |
-| First assessment and severity | Within 7 working days          |
-| Fix for critical or high     | As soon as possible, aim 14 days |
-| Fix for medium or low        | Aim 60 days                     |
-
-We will keep you updated at least every 14 days until the report is closed.
-
-- **Accepted:** we fix it, publish a GitHub security advisory when that helps users, and credit you in it unless you
-  ask us not to.
-- **Declined:** we explain why, for example when the behaviour is expected or out of scope.
-
-Please give us time to release a fix before you share details publicly. We aim to agree a disclosure date with you,
-normally no later than 90 days after your report.
-
-## Scope
-
-In scope:
-
-- Bypassing login, the Telegram OTP, recovery codes, sessions or CSRF protection.
-- Reading or leaking stored AI, broker or MCP credentials, or decrypting them without `MASTER_ENC_KEY`.
-- Forging or replaying HMAC-signed calls between the Worker, the VPS and the laptop.
-- Placing, changing or cancelling orders without approval, or getting past the risk limits.
-- Calling an MCP tool that can place, modify or cancel orders (MCP must stay read-only).
-- Using Telegram buttons from an unauthorized chat, or using a button twice or after it expires.
-- Secrets showing up in logs, error messages, Telegram messages or the repository.
-- Weaknesses in the pre-commit secret check (`scripts/check-public.mjs`).
-
-Out of scope:
+## Out of Scope
 
 - Problems in your own deployment caused by changed code, weak passwords or leaked `.env` files.
 - Bugs in third-party services (Cloudflare, brokers, AI providers, Telegram). Report those to the vendor.
