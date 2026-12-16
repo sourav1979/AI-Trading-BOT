@@ -1,7 +1,63 @@
-# ai_trading_bot
+<div align="center">
 
-An AI-assisted NIFTY options trading system: several AI models and rule-based agents vote on each trade idea,
-and strict risk rules on the server decide what is allowed. It runs on your own accounts:
+# 🤖 ai_trading_bot
+
+**A multi-model AI trading assistant for NIFTY index options, with risk rules enforced on the server.**
+
+Several AI models vote on every trade idea. A rule-based engine, local machine-learning forecasts and 14 monitoring
+agents check the result, and the server's risk limits always have the final say.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%7C%20D1%20%7C%20Vectorize-F38020?logo=cloudflare&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-orchestration-1C3C3C)
+![Tests](https://img.shields.io/badge/tests-724%20passing-brightgreen)
+
+</div>
+
+> **Disclaimer.** This is experimental software, not investment advice. Trading derivatives can lose more than
+> you put in. Run it in **paper mode** until you understand it, and use live trading at your own risk. The code
+> comes with no warranty (see [LICENSE](LICENSE)).
+
+## Table of contents
+
+- [Overview](#overview)
+- [Key features](#key-features)
+- [Architecture](#architecture)
+- [How a trade decision is made](#how-a-trade-decision-is-made)
+- [Data pipeline](#data-pipeline)
+- [Login and security](#login-and-security)
+- [Features in detail](#features-in-detail)
+  - [Multi-model AI consensus](#1-multi-model-ai-consensus)
+  - [Rule-based signal engine](#2-rule-based-signal-engine)
+  - [Risk management and lot sizing](#3-risk-management-and-lot-sizing)
+  - [Paper and live execution](#4-paper-and-live-execution)
+  - [Monitoring agents](#5-monitoring-agents)
+  - [Learning, rewards and penalties](#6-learning-rewards-and-penalties)
+  - [Local prediction engine](#7-local-prediction-engine)
+  - [RAG memory and knowledge](#8-rag-memory-and-knowledge)
+  - [Agent collaboration hub](#9-agent-collaboration-hub)
+  - [Telegram bot](#10-telegram-bot)
+  - [Dashboard pages](#11-dashboard-pages)
+  - [Settings and connections](#12-settings-and-connections)
+- [Tech stack](#tech-stack)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
+- [Development](#development)
+- [Security](#security)
+- [License](#license)
+
+## Overview
+
+The bot watches the NIFTY index and its options chain during market hours. When the evidence lines up, it asks
+every connected AI model for a trade idea. Each model votes. The weighted majority becomes a draft **trade ticket**,
+which a second model refines and a validator checks against hard risk rules. The ticket then goes to you
+(**Manual** mode) or is executed automatically (**AUTO** mode), on a **paper** account by default.
+
+It runs on your own accounts:
 
 | Part | Where it runs | What it does |
 |------|---------------|--------------|
@@ -11,12 +67,415 @@ and strict risk rules on the server decide what is allowed. It runs on your own 
 | `ai_agent/`, `models/` | Your laptop (optional, CPU only) | Local prediction models (GARCH, HMM, XGBoost, LightGBM…). Advisory only |
 | `migrations/` | D1 | Database schema |
 
-> **Disclaimer.** This is experimental software, not investment advice. Trading derivatives can lose more than
-> you put in. Run it in **paper mode** until you understand it, and use live trading at your own risk. The code
-> comes with no warranty (see [LICENSE](LICENSE)).
-
 Read [`AI_TRADING_AGENTS.md`](AI_TRADING_AGENTS.md) for the binding risk and safety rules, and
 [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the full design.
+
+## Key features
+
+| Area | What you get |
+|------|--------------|
+| 🧠 **AI consensus** | Every tested AI model (Anthropic, Gemini, any OpenAI-compatible API or custom HTTP) votes on each run. A weighted majority picks the direction; a different model refines the ticket |
+| 📈 **Signal engine** | PCR, OI walls, IV, VWAP, SuperTrend, MACD, ADX, ATR, CPR, volume profile, expected move, gap and exhaustion rules, all computed without AI tokens |
+| 🛡️ **Risk first** | Server-enforced lot caps, daily loss limit, mandatory stop-loss, max open positions, forced square-off at 15:15 IST and a kill switch |
+| 🎯 **Strategies** | Directional buys (CE/PE), debit and credit spreads, straddles, strangles, iron condors and iron flies |
+| 📝 **Paper & live** | Paper trading by default. Live trading needs a dashboard confirmation **and** a Telegram approval |
+| 🕵️ **14 agents** | Deterministic monitors for health, data, security, execution, unauthorized trades and more, with trust scores and planted "canary" tests |
+| 🏆 **Self-scoring** | Rewards and penalties per model and per agent, penalty tiers that shrink lot size after losses, and a daily ROI review |
+| 🔮 **Local ML** | GARCH, EGARCH, HMM, XGBoost, LightGBM and Monte Carlo models on your laptop, voting only after they prove their accuracy |
+| 📚 **RAG memory** | Past trades, news, reflections and study notes in a vector index that models and agents recall from |
+| 💬 **AI chat & hub** | Chat with your models about the market, and a bounded hub where agents discuss evidence after hours |
+| 📲 **Telegram** | Login codes, trade alerts, Proceed/Hold approvals and a daily report |
+| 🔐 **Secure by design** | Encrypted credentials, hashed passwords, HMAC-signed daemons and read-only MCP tools |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph User["👤 You"]
+        Browser["Web dashboard<br/>(React)"]
+        TG["Telegram app"]
+    end
+
+    subgraph CF["☁️ Cloudflare"]
+        Worker["Worker: ai-trading-bot<br/>Hono API · trading engine<br/>LangGraph AI pipeline · agents"]
+        D1[("D1<br/>ai-trading-db")]
+        Vec[("Vectorize<br/>RAG index")]
+        WAI["Workers AI<br/>embeddings"]
+        DO["Durable Objects<br/>live ticks · auth · sync · hub"]
+        Cron["Cron<br/>every minute"]
+    end
+
+    subgraph VPS["🖥️ Linux VPS (static IP, PM2)"]
+        GW["Broker gateway"]
+        ING["Ingest daemons<br/>live · backfill · Bhavcopy · news"]
+        SCR["Playwright scrapers<br/>global quotes · calendar"]
+        PRB["System probe"]
+    end
+
+    subgraph Laptop["💻 Laptop (optional)"]
+        ML["Local prediction engine<br/>GARCH · HMM · XGBoost · LightGBM"]
+    end
+
+    subgraph Ext["🌐 External services"]
+        AIP["AI providers<br/>Anthropic · Gemini · OpenAI-compatible"]
+        BRK["Brokers<br/>Angel One · Upstox"]
+        MKT["Market data<br/>NSE archives · RSS news · quote APIs"]
+        MCP["MCP servers<br/>(read-only)"]
+        TGAPI["Telegram Bot API"]
+    end
+
+    Browser <-->|"HTTPS + session"| Worker
+    TG <--> TGAPI
+    TGAPI <-->|"webhook"| Worker
+    Cron --> Worker
+    Worker <--> D1
+    Worker <--> Vec
+    Worker --> WAI
+    Worker <--> DO
+    Worker -->|"prompts"| AIP
+    Worker -->|"read-only tools"| MCP
+    GW -->|"HMAC-signed polling<br/>(outbound only)"| Worker
+    ING -->|"HMAC-signed POST"| Worker
+    SCR -->|"HMAC-signed POST"| Worker
+    PRB -->|"heartbeats"| Worker
+    GW <-->|"orders · quotes · funds"| BRK
+    ING <--> BRK
+    ING --> MKT
+    SCR --> MKT
+    ML -->|"HMAC-signed forecasts"| Worker
+```
+
+**Key design choices**
+
+- **Serverless core.** The Worker hosts the API, the dashboard, every scheduled job and all trading logic. A single
+  cron fires every minute and each job decides whether it's due.
+- **No inbound ports.** The VPS and the laptop only make outbound, HMAC-signed HTTPS calls. The Worker queues broker
+  jobs, and the gateway claims them about every 2 seconds.
+- **Static IP for brokers.** Brokers require a whitelisted IP, so every broker call, even a connection test, goes
+  through the VPS gateway.
+- **Hot data in memory.** Live ticks sit in a Durable Object instead of D1, which keeps the 3-second feed fast and
+  within free-tier write limits.
+
+## How a trade decision is made
+
+```mermaid
+flowchart TD
+    A["⏱️ Cron tick<br/>(trading hours, engine on)"] --> B{"Trader Neo:<br/>is there an opportunity?"}
+    B -->|"no fresh evidence"| Z1["Wait for the next tick"]
+    B -->|"yes"| C["Data Readiness agent<br/>candles · chain · VIX fresh?"]
+    C -->|"stale or missing"| Z2["Retry 3× · then skip & log"]
+    C -->|"ready"| D["Signal engine snapshot<br/>indicators · gap · exhaustion · expected move"]
+    D --> E["Context: RAG recall · news · global markets<br/>local forecasts · past outcomes"]
+    E --> F["🧠 Every tested AI model votes"]
+    F --> G["Weighted majority<br/>(engine = 1 vote, local models only if proven)"]
+    G -->|"tie / no valid ticket"| Z3["NO_TRADE"]
+    G -->|"direction chosen"| H["Prediction Refiner<br/>(a different model)"]
+    H --> I["Prediction Validator<br/>stop-loss · strikes · premiums · risk rules"]
+    I -->|"fails"| Z4["Rejected & logged"]
+    I -->|"passes"| J["Lot sizing = minimum of<br/>AI lots · caps · risk budget · margin · exposure"]
+    J --> K{"Mode"}
+    K -->|"Manual"| L["Ticket on dashboard<br/>expires at next run"]
+    K -->|"AUTO"| M["Execution Guardian checks"]
+    L -->|"you approve"| M
+    M --> N["Paper ledger or<br/>live broker via VPS gateway"]
+    N --> O["Exit monitor · trailing stop<br/>15:15 IST square-off"]
+    O --> P["Outcome scored → rewards, penalties, lessons"]
+```
+
+## Data pipeline
+
+```mermaid
+flowchart LR
+    subgraph Sources["Sources"]
+        S1["Broker APIs<br/>live ticks · option chain"]
+        S2["NSE Bhavcopy archives<br/>EOD chains · history"]
+        S3["RSS news<br/>markets · RBI · Fed"]
+        S4["Global quotes<br/>Dow · S&P · Nasdaq · DAX · crude · DXY"]
+        S5["Economic calendar"]
+        S6["MCP servers"]
+    end
+
+    subgraph Daemons["VPS daemons"]
+        V1["atb-live"]
+        V2["atb-backfill"]
+        V3["atb-news"]
+        V4["atb-quotes"]
+        V5["atb-calendar"]
+    end
+
+    subgraph WorkerBox["Worker"]
+        I["/api/ingest<br/>(HMAC verified)"]
+        LT["LiveTicks<br/>Durable Object"]
+        J["Jobs: chain metrics · news<br/>analysis · MCP snapshots"]
+        EMB["Embeddings<br/>bge-base-en-v1.5"]
+    end
+
+    subgraph Storage["Storage"]
+        D1[("D1 tables<br/>candles · chains · quotes · news<br/>trades · logs · scores")]
+        VX[("Vectorize<br/>768-dim RAG index")]
+    end
+
+    S1 --> V1 --> LT
+    V1 --> I
+    S1 --> V2 --> I
+    S2 --> V2
+    S3 --> V3 --> I
+    S4 --> V4 --> I
+    S5 --> V5 --> I
+    S6 --> J
+    I --> D1
+    J --> D1
+    D1 --> EMB --> VX
+    LT --> J
+```
+
+## Login and security
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as You
+    participant W as Worker
+    participant A as AuthState DO
+    participant T as Telegram bot
+    U->>W: Username + password
+    W->>W: Verify PBKDF2 hash
+    alt wrong password
+        W->>A: Count failure (5 in a row → 15-min lock)
+        W-->>U: Rejected
+    else correct
+        W->>A: Create one-time challenge
+        W->>T: Send 6-digit OTP (valid 5 min)
+        T-->>U: OTP message
+        U->>W: Enter OTP
+        W->>A: Verify & consume challenge
+        W-->>U: Session cookie (12 h) + CSRF token
+    end
+    Note over U,W: Lost Telegram access? One of 10 single-use recovery codes works instead.
+```
+
+| Layer | Protection |
+|-------|------------|
+| Passwords & recovery codes | Stored only as PBKDF2-SHA256 hashes |
+| AI, broker and MCP credentials | Entered only in Settings and stored AES-GCM encrypted with your `MASTER_ENC_KEY`; never returned to the browser |
+| VPS and laptop | No inbound ports; every call is HMAC-SHA256 signed with a timestamp. The laptop has its own key, which can't sign VPS calls |
+| Sessions | HTTP-only cookies, CSRF tokens, 12-hour expiry |
+| Telegram | Buttons only work from your authorized chat, are single-use and expire |
+| MCP | Read-only: any tool that can place, modify or cancel an order is always blocked; unknown tools are blocked by default |
+| Logs | Secrets are scrubbed from logs, errors and Telegram messages |
+| Repository | A pre-commit check blocks tokens, keys, password hashes and email addresses (see [Security](#security)) |
+
+## Features in detail
+
+### 1. Multi-model AI consensus
+
+- **Any provider.** Connect Anthropic, Google Gemini, any OpenAI-compatible API (OpenAI, OpenRouter, DeepSeek, Groq,
+  local servers…) or a custom HTTP endpoint. Each connection has a **Test** button and only tested models are used.
+- **Everyone votes.** On each run, every enabled, tested model gives an independent direction and ticket. A model
+  that fails or times out is **not** counted as a vote, and if no model answers there is **no ticket**.
+- **Weighted majority.** Votes are weighted by each model's recent accuracy. The rule-based engine counts as one
+  vote, and it can't veto the majority. A tie means no trade.
+- **Refiner and validator.** A second, different model refines the draft (strikes, entry, stop-loss, target). It can
+  change its mind, but it can never loosen a risk rule. The validator then checks every field against live data.
+- **Shadow decision models.** Experimental decision helpers vote in *shadow* mode for 30 days. Their effect is
+  recorded but not applied until you switch them live, and a tie-break from them can only ever mean NO_TRADE.
+- **Cost controls.** Per-model daily budgets, automatic failover, cooldowns after errors, and an **AI Usage** page
+  that shows tokens and cost per model at the prices you set.
+
+### 2. Rule-based signal engine
+
+All indicators are computed in code with **zero AI tokens**:
+
+- **Options:** volume and OI put-call ratio, OI walls weighted by distance and freshness, ATM IV, IV percentile and
+  the ATM straddle.
+- **Price:** VWAP (from futures volume), SuperTrend (10, 3), MACD, ADX, ATR, Central Pivot Range and the volume-profile
+  point of control.
+- **Expected move & confidence:** a blended expected daily move (VIX plus the recent open-to-close average) and a
+  volatility confidence gauge.
+- **Gap dead-band:** when the open gaps more than 0.2%, fresh entries wait until 09:30 IST and need structural
+  backing from global markets, the dollar index, PCR and OI walls.
+- **Exhaustion filter:** no fresh entry once the day has already used more than 65% of its expected range.
+- **Premium breakeven:** the required move (ATM premium × 1.15) must fit in the expected move that's left.
+- **Neutral setups:** in range-bound markets, quoted iron condor, iron fly and strangle candidates are offered for
+  the AI to evaluate.
+
+### 3. Risk management and lot sizing
+
+Every limit is enforced on the server. The dashboard only mirrors them.
+
+| Rule | Default |
+|------|---------|
+| Lots per order | 1–50 hard cap; at most 5 when confidence is low |
+| Auto-trades per day | 1 |
+| Daily loss limit | 1.5% of your capital. Auto-trading stops when it's hit |
+| Open positions | At most 2 |
+| Stop-loss | Required on every ticket; a ticket without one is rejected |
+| Square-off | All trades are intraday. Forced exit at 15:15 IST (configurable 15:00–15:20): limit order first, market order after 10 s |
+| Order slicing | Orders are split at the exchange freeze quantity; short spreads fill the hedge leg first |
+| Kill switch | Always available |
+
+**Lot sizing** takes the **smallest** of five numbers: the AI's suggestion, the strategy cap (Limits panel, penalty
+tier, loss streak), the lots your remaining daily-loss budget allows at the stop-loss, the lots your available
+margin covers, and the lots your portfolio exposure allows. Every step can only lower the count, and each
+reduction is logged with the rule that caused it.
+
+### 4. Paper and live execution
+
+- **Paper by default.** Paper trades use live prices and follow the same rules, square-off included.
+- **Going live** needs three things: a confirmation on the dashboard, a tested broker with the VPS gateway online,
+  and your **Proceed** on Telegram. Switching back to paper is instant.
+- **Manual or AUTO.** In Manual mode the ticket waits for you and expires at the next analysis run. In AUTO mode it
+  runs once every gate passes.
+- **Exit management.** Live stop-loss, target and trailing-stop monitoring, broker reconciliation, and a full trade
+  history with numbered trades, P&L and the reasoning behind each one.
+
+### 5. Monitoring agents
+
+Fourteen agents run **deterministic checks with zero AI tokens**, each leaving evidence for every run:
+
+| Agent | Watches |
+|-------|---------|
+| System Health | Worker errors, cron runs, D1 and Vectorize health, VPS CPU/RAM/disk and PM2 processes |
+| Communication Flow | Delays and failures between the Worker, VPS gateway and broker; session expiry |
+| Data Pipeline | Freshness and gaps in candles, option chains, quotes and backfill |
+| News Feed | RSS runs, item counts, duplicates and embedding failures |
+| Functional Checker | Scheduled calls to every endpoint and connection test |
+| Security | Secret leaks, login and OTP abuse, unprotected endpoints, VPS ports, SSH and file permissions |
+| Data Readiness | That every input is present and fresh before a prediction |
+| Prediction Validator | Ticket format, real strikes and expiries, stop-loss and premium sanity |
+| Prediction Refiner | The second-model refinement; it may never loosen a risk rule |
+| Execution Guardian | Pre-trade checklist, fills, slippage, hedge-first order and square-off |
+| Unauthorized Trade | Every minute, broker orders and positions that don't match a ticket are flagged |
+| Funds & Margin | Available margin against open and planned trades |
+| Trader Neo | Watches for real opportunities and calls the AI pipeline only when evidence changes |
+| Coordination Manager | Supervises the others: schedules, proof of work, spot re-checks and canary tests |
+
+The Coordination Manager plants **canaries**, synthetic faults in sandbox tables, and an agent that misses one loses
+trust. Fixes come from a **fixed catalogue** (for example, restarting a VPS daemon), so no agent can run arbitrary
+commands.
+
+### 6. Learning, rewards and penalties
+
+- **Only executed trades count.** Profitable closed trades raise a model's score; losses lower it.
+- **Penalty tiers** shrink risk after losing streaks: 2 losses cap lots at 10, 3 losses cap them at 5 with stricter
+  entry filters, and a daily-loss breach or 5 losses switches to paper only. Leaving a tier needs winning trades
+  plus your `/proceed` on Telegram.
+- **Daily ROI rule.** A day under 0.5% return on margin used lowers trust for the models and trade agents involved,
+  and each agent writes a lesson about it.
+- **Agent trust scores.** A clean day adds trust; a score that stays low gets an extra penalty.
+- **Learning Graph and Daily Learning pages** chart multipliers, streaks, tiers and trust over time, and a daily
+  Telegram report summarises it all.
+
+### 7. Local prediction engine
+
+- Runs on your laptop (CPU only) with **GARCH, EGARCH, HMM, XGBoost, LightGBM and Monte Carlo** models.
+- Fetches market data from the Worker, then sends back direction and volatility forecasts signed with its own key.
+- **Advisory only.** Forecasts are one input among many. A local model starts as a *shadow* voter and only joins the
+  vote after enough days of judged calls at or above an accuracy floor.
+- Retraining uses walk-forward validation behind a promotion gate, so a worse model never replaces a better one.
+
+### 8. RAG memory and knowledge
+
+- Closed trades, news, end-of-day reflections, daily market summaries and study notes are embedded with Workers AI
+  (`bge-base-en-v1.5`, 768 dimensions) into a Vectorize index, with the text kept in D1.
+- AI prompts, agents and the chat **recall** relevant memories, so past outcomes inform new decisions.
+- Each agent also keeps its own lessons, written after good and bad days.
+- You can add private study notes that are deployed but never committed (see [Security](#security)).
+
+### 9. Agent collaboration hub
+
+- After market hours, agents can discuss recorded evidence in threads, as *model-assisted delegates*, through your
+  connected AI models. It runs on the Worker behind admin-only APIs (`/api/collaboration`), and you can join the
+  threads with your own questions.
+- Strictly bounded: limited messages and requests per thread and per day, one request at a time, and paused
+  whenever there's an open critical finding.
+- Proposals follow a fixed path: hypothesis → paper or shadow test → your approval. Nothing in the hub can place
+  orders, change limits or deploy code.
+
+### 10. Telegram bot
+
+- Login OTPs and trade notifications.
+- **Proceed / Hold** buttons for going live, leaving penalty tiers and allowlisted fixes. No reply means Hold.
+- Critical alerts are sent immediately; routine messages wait out quiet hours (18:00–08:00 IST).
+- One consolidated daily report covering health, security, predictions, learning, execution and agent scores.
+
+### 11. Dashboard pages
+
+| Page | What it shows |
+|------|---------------|
+| Live Analysis | NIFTY chart, live indicators, engine snapshot and market status |
+| AI Suggestion | The current ticket: votes per model, original vs refined ticket, validation results |
+| Trading | Paper/Live switch, open positions, execute panel and lot-sizing breakdown |
+| Trade History | Every trade with entry, exit, P&L, reasons and agent checks |
+| AI Forecast | Local-model forecasts and their accuracy |
+| AI Chat | Chat with your models, grounded in live data and RAG memory |
+| AI Usage | Tokens and cost per model, and exhausted-model rechecks |
+| Global Markets | Global index, commodity and currency quotes |
+| Macro News | Market news and the economic calendar |
+| Data & DB Logs | Database operations, system errors, agent findings, ingestion status and RAG stores, with "Copy error for AI debugging" |
+| Learning Graph | Model and agent scores over time, a 3D architecture graph and a live workflow monitor |
+| Daily Learning | Each day's lessons, ROI review and improvement checks |
+| Settings | Connections, engine controls, limits, Telegram and account |
+
+### 12. Settings and connections
+
+| Panel | Purpose |
+|-------|---------|
+| AI Models | Add providers, pick models and uses (analysis, chat, refiner), set priority and daily budgets, then **Test** |
+| Brokers | Angel One (automatic TOTP login), Upstox and Kite (daily login button); tested through the VPS gateway |
+| Data Sources | Market-data APIs for global quotes, with the scraper as automatic fallback |
+| MCP Servers | Add read-only MCP tool servers; handshake, tool list and a read-only call on Test |
+| Engine | Start/stop analysis, activate AI, Manual/AUTO mode and temperature |
+| Limits | Capital, lot caps, daily loss, open positions, square-off time and entry thresholds |
+| Telegram & Account | Bot settings, webhook registration, password change and recovery codes |
+
+## Tech stack
+
+| Component | Technologies |
+|-----------|--------------|
+| Backend | TypeScript, [Hono](https://hono.dev), Cloudflare Workers, Durable Objects, Cron Triggers |
+| AI orchestration | LangGraph.js, LangChain core, Anthropic SDK, OpenAI-compatible and Gemini APIs |
+| Data | Cloudflare D1 (SQLite), Vectorize, Workers AI embeddings |
+| Frontend | React 18, Vite, TradingView Lightweight Charts, three.js / React Three Fiber |
+| VPS daemons | Node.js, PM2, Playwright, WebSocket |
+| Local ML | Python 3.12+, scikit-learn, XGBoost, LightGBM, arch (GARCH), statsmodels, LangGraph |
+| Testing | Vitest (724 tests), Python unittest |
+| Messaging | Telegram Bot API |
+
+## Project structure
+
+```text
+ai_trading_bot/
+├── worker/                  Cloudflare Worker (API, engine, AI, agents)
+│   ├── src/
+│   │   ├── agents/          14 monitoring agents, Coordination Manager, Trader Neo
+│   │   ├── ai/              AI router, consensus, LangGraph pipeline, RAG, learning
+│   │   ├── auth/            Login state (Durable Object)
+│   │   ├── collaboration/   Agent collaboration hub
+│   │   ├── engine/          Indicators, signals, option-chain metrics, neutral setups
+│   │   ├── jobs/            Scheduled jobs (analysis, news, health, sync…)
+│   │   ├── lib/             Crypto, HMAC, sessions, Telegram, DB helpers
+│   │   ├── live/            Live-tick Durable Object
+│   │   ├── providers/       AI provider adapters
+│   │   ├── routes/          REST endpoints
+│   │   └── trading/         Sizing, execution, paper/live, rewards, reviews
+│   ├── test/                Vitest unit tests
+│   └── wrangler.jsonc       Worker configuration
+├── web/                     React dashboard (Vite)
+├── vps/                     VPS daemons: broker gateway, ingest, scrapers, probes
+├── ai_agent/                Local prediction engine (Python)
+├── models/                  Local models: GARCH, EGARCH, HMM, XGBoost, LightGBM, Monte Carlo
+├── migrations/              D1 schema migrations
+├── scripts/                 Provision, deploy, secrets and safety checks
+├── config/                  Templates for local settings
+├── docs/                    Design documents
+├── .githooks/               Pre-commit secret check
+└── AI_TRADING_AGENTS.md     Binding risk and safety rules
+```
+
+---
+
+# Getting started
 
 ## Requirements
 
