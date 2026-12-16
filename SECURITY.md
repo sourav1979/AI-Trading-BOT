@@ -1,7 +1,19 @@
 # Security Policy
 
 AI Trading BOT connects to brokers, AI providers and market data, and it can place real orders. We take security
-reports seriously and thank everyone who reports a problem responsibly.
+reports seriously and are grateful to everyone who discloses a vulnerability responsibly.
+
+> [!WARNING]
+> **Review security before you trade with real money.** Before you connect the bot to a live broker account or let it
+> place trades with real funds, review your deployment for security weaknesses. Check your credentials, access
+> controls, network exposure and dependencies, and complete the checklist in
+> [Keeping Your Own Deployment Safe](#keeping-your-own-deployment-safe). Test with paper trading or very small
+> positions first.
+>
+> **Limitation of liability.** This software is provided "as is", without warranty of any kind. The authors and
+> contributors are not responsible for any security breach of your systems, accounts or credentials, or for any
+> financial loss from live trading, however it arises. You use the software at your own risk and are solely
+> responsible for securing your deployment and for every trade it places.
 
 ## Supported Versions
 
