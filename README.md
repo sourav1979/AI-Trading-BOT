@@ -34,11 +34,6 @@ Single-LLM trading bots fail in predictable ways: one hallucinated strike, ignor
 - **Multi-model consensus:** Every tested LLM (Anthropic, Gemini, OpenAI-compatible) votes; a separate model refines the ticket; a validator enforces hard server-side lot caps, daily loss limits, and mandatory stop-loss.
 - **Self-auditing 24/7:** 14 monitoring agents + planted canary tests continuously verify data freshness, security, and execution integrity.
 
-<p align="center">
-  <img src="docs/chart_assets/chart_dashboard_preview.png" alt="Live Dashboard Preview" width="49%" />
-  <img src="docs/chart_assets/chart_consensus_animated.gif" alt="Multi-Model Consensus Flow" width="49%" />
-</p>
-
 ## 60-Second Quick Start
 
 Run the TypeScript checks, 724 unit tests, and local dashboard + Worker in under a minute (no cloud account required):
